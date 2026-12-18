@@ -33,16 +33,46 @@ def solve(chunk):
         nxt = []
         append = nxt.append
         for i in fronts[side]:
-            for n in (i - 1, i + 1, i - stride, i + stride):
-                c = g[n]
-                if c == 46:  # .
-                    g[n] = mark
-                    dist[n] = nd
-                    append(n)
-                elif c == other:
-                    cand = nd + dist[n]
-                    if cand < best:
-                        best = cand
+            n = i - 1
+            c = g[n]
+            if c == 46:  # .
+                g[n] = mark
+                dist[n] = nd
+                append(n)
+            elif c == other:
+                cand = nd + dist[n]
+                if cand < best:
+                    best = cand
+            n = i + 1
+            c = g[n]
+            if c == 46:
+                g[n] = mark
+                dist[n] = nd
+                append(n)
+            elif c == other:
+                cand = nd + dist[n]
+                if cand < best:
+                    best = cand
+            n = i - stride
+            c = g[n]
+            if c == 46:
+                g[n] = mark
+                dist[n] = nd
+                append(n)
+            elif c == other:
+                cand = nd + dist[n]
+                if cand < best:
+                    best = cand
+            n = i + stride
+            c = g[n]
+            if c == 46:
+                g[n] = mark
+                dist[n] = nd
+                append(n)
+            elif c == other:
+                cand = nd + dist[n]
+                if cand < best:
+                    best = cand
         fronts[side] = nxt
     return best if best < (1 << 30) else -1
 
