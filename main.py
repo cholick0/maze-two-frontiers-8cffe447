@@ -19,20 +19,11 @@ def solve(chunk):
     g[start] = 1
     g[goal] = 2
     dist = [0] * len(g)
-    fronts = [[start], [goal]]
-    depth = [0, 0]
-    best = 1 << 30
-    while fronts[0] and fronts[1]:
-        if depth[0] + depth[1] >= best:
-            break
-        side = 0 if len(fronts[0]) <= len(fronts[1]) else 1
-        mark = side + 1
-        other = 2 - side
-        nd = depth[side] + 1
-        depth[side] = nd
+
+    def expand(front, mark, other, nd, best, g=g, dist=dist, stride=stride):
         nxt = []
         append = nxt.append
-        for i in fronts[side]:
+        for i in front:
             n = i - 1
             c = g[n]
             if c == 46:  # .
@@ -73,7 +64,19 @@ def solve(chunk):
                 cand = nd + dist[n]
                 if cand < best:
                     best = cand
-        fronts[side] = nxt
+        return nxt, best
+
+    fa = [start]
+    fb = [goal]
+    da = db = 0
+    best = 1 << 30
+    while fa and fb and da + db < best:
+        if len(fa) <= len(fb):
+            da += 1
+            fa, best = expand(fa, 1, 2, da, best)
+        else:
+            db += 1
+            fb, best = expand(fb, 2, 1, db, best)
     return best if best < (1 << 30) else -1
 
 
