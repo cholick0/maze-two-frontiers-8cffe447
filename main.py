@@ -13,23 +13,38 @@ def solve(chunk):
     g = bytearray(b"#" * stride + chunk + b"\n" + b"#" * stride)
     start = g.find(83)  # S
     goal = g.find(69)  # E
-    g[start] = 35
-    frontier = [start]
-    dist = 0
-    while frontier:
-        dist += 1
+    # Mark cells reached from S with 1 and from E with 2, in the grid
+    # itself; dist[] remembers how far each reached cell is from its end,
+    # so a meeting of the two searches gives the exact path length.
+    g[start] = 1
+    g[goal] = 2
+    dist = [0] * len(g)
+    fronts = [[start], [goal]]
+    depth = [0, 0]
+    best = 1 << 30
+    while fronts[0] and fronts[1]:
+        if depth[0] + depth[1] >= best:
+            break
+        side = 0 if len(fronts[0]) <= len(fronts[1]) else 1
+        mark = side + 1
+        other = 2 - side
+        nd = depth[side] + 1
+        depth[side] = nd
         nxt = []
         append = nxt.append
-        for i in frontier:
+        for i in fronts[side]:
             for n in (i - 1, i + 1, i - stride, i + stride):
                 c = g[n]
                 if c == 46:  # .
-                    g[n] = 35
+                    g[n] = mark
+                    dist[n] = nd
                     append(n)
-                elif n == goal:
-                    return dist
-        frontier = nxt
-    return -1
+                elif c == other:
+                    cand = nd + dist[n]
+                    if cand < best:
+                        best = cand
+        fronts[side] = nxt
+    return best if best < (1 << 30) else -1
 
 
 def main():
